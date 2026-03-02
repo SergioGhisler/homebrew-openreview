@@ -8,7 +8,10 @@ class Openreview < Formula
   depends_on "node"
 
   def install
-    system "npm", "install", *std_npm_args(prefix: libexec)
+    libexec.install Dir["*"]
+    cd libexec do
+      system "npm", "install", "--omit=dev"
+    end
 
     (bin/"openreview").write <<~EOS
       #!/bin/bash
@@ -32,5 +35,6 @@ class Openreview < Formula
 
   test do
     assert_predicate bin/"openreview", :exist?
+    assert_predicate libexec/"server.js", :exist?
   end
 end
